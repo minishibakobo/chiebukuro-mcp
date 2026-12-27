@@ -1,6 +1,7 @@
 require 'sqlite3'
 require 'sqlite_vec'
 require 'json'
+require_relative '../embedder'
 
 module ChiebukuroMcp
   class SemanticSearchTool
@@ -12,7 +13,8 @@ module ChiebukuroMcp
       "join_key"       => "memory_id"
     }.freeze
 
-    def initialize(db_path, embedder:, sem_cfg: nil)
+    # embedder を渡さなければ、DB のベクトルを作った model を使う。DB ごとに違ってよい。
+    def initialize(db_path, embedder: nil, sem_cfg: nil)
       @db_path  = db_path
       @embedder = embedder
       cfg = DEFAULT_SEM_CFG.merge(sem_cfg || {})
@@ -24,10 +26,10 @@ module ChiebukuroMcp
     end
 
     def call(query:, limit: 5, source_filter: nil)
-      embedding = @embedder.embed(query)
-      blob = embedding.pack('f*')
       fetch_limit = source_filter ? limit * 3 : limit
       db = open_db
+      embedder = @embedder || Embedder.for(Embedder.model_of(db, @vec_table) || Embedder::DEFAULT)
+      blob = embedder.embed_query(query).pack('f*')
       rows = db.execute(
         "SELECT m.#{@content_column}, m.#{@source_column}, v.distance
          FROM #{@vec_table} v

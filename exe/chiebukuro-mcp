@@ -20,8 +20,9 @@ when 'serve'
     warn "Invalid JSON in #{CONFIG_PATH}: #{e.message}"
     exit 1
   end
-  embedder = ChiebukuroMcp::Embedder.new
-  ChiebukuroMcp::Server.new(config: config, embedder: embedder).run
+  # 既定の trap のままだと、PicoRuby は $stdin.gets が戻るまで signal を処理しない。
+  %w[INT TERM].each { |signal| Signal.trap(signal, 'SYSTEM_DEFAULT') }
+  ChiebukuroMcp::Server.new(config: config).run
 when 'inspect'
   db_path = ARGV[1]
   unless db_path

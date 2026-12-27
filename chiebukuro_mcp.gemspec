@@ -8,5 +8,8 @@ Gem::Specification.new do |spec|
   spec.executables   = ['chiebukuro-mcp']
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'mcp', '>= 0.13.0'
+  spec.add_dependency 'mcp', '>= 1.15.0'
+  spec.add_dependency 'onnxruntime'
+  spec.add_dependency 'sqlite3'
+  spec.add_dependency 'sqlite-vec'
 end

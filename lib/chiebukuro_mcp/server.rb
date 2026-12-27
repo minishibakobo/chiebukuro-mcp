@@ -69,7 +69,7 @@ module ChiebukuroMcp
 
     HINT
 
-    def initialize(config:, embedder:)
+    def initialize(config:, embedder: nil)
       @databases = config["databases"] || config[:databases]
       @embedder  = embedder
     end
@@ -144,7 +144,7 @@ module ChiebukuroMcp
           sem_tool_obj = SemanticSearchTool.new(path, embedder: @embedder, sem_cfg: sem_cfg)
           sem_tool_class = MCP::Tool.define(
             name: "chiebukuro_semantic_search_#{db_name}",
-            description: "【chiebukuro 知恵袋】#{db_name} DBへの意味検索（768次元 ruri-v3 ベクトル）。#{desc}",
+            description: "【chiebukuro 知恵袋】#{db_name} DBへの意味検索（ベクトル検索）。#{desc}",
             input_schema: {
               type: 'object',
               properties: {
