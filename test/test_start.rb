@@ -79,6 +79,8 @@ class TestStart < Test::Unit::TestCase
     reply = nil
     in_copy(->(directory) { configure(directory) }) do |environment, command|
       Open3.popen2(environment, *command, chdir: '/', err: File::NULL) do |input, output, _process|
+        # PicoRuby の gets は、文字の途中で途切れた入力を待てない。byte で読む。
+        output.binmode
         send = ->(message) { input.puts(JSON.generate(message)) || input.flush }
         receive = -> { Timeout.timeout(20) { JSON.parse(output.gets) } }
         send.(request('initialize', { protocolVersion: '2025-06-18', capabilities: { elicitation: {} }, clientInfo: { name: 'test', version: '0' } }))
