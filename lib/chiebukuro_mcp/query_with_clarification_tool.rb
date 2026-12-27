@@ -5,6 +5,7 @@ require_relative 'meta_reader'
 require_relative 'intent_analyzer'
 require_relative 'clarification_form_builder'
 require_relative 'sql_template_engine'
+require_relative 'text'
 
 module ChiebukuroMcp
   # QueryWithClarificationTool — chiebukuro の対話型クエリツール。
@@ -83,7 +84,7 @@ module ChiebukuroMcp
       engine = SqlTemplateEngine.new(recipes_with_keywords(recipes))
       sql, params = engine.build(intent, content)
       rows = run_sql(sql, params)
-      JSON.generate(action: 'accept', sql: sql, params: params, rows: rows)
+      JSON.generate(action: 'accept', sql: sql, params: params, rows: Text.readable(rows))
     end
 
     # MetaReader が返す recipe に intent_keywords が無い場合は空配列を補う。

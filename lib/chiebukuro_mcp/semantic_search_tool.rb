@@ -2,6 +2,7 @@ require 'sqlite3'
 require 'sqlite_vec'
 require 'json'
 require_relative '../embedder'
+require_relative 'text'
 
 module ChiebukuroMcp
   class SemanticSearchTool
@@ -38,7 +39,7 @@ module ChiebukuroMcp
          ORDER BY v.distance",
         [blob, fetch_limit]
       )
-      results = rows.map { |r|
+      results = Text.readable(rows).map { |r|
         { 'content' => r[@content_column], 'source' => r[@source_column], 'distance' => r['distance'] }
       }
       if source_filter

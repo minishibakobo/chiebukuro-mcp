@@ -1,6 +1,7 @@
 require 'sqlite3'
 require 'sqlite_vec'
 require 'json'
+require_relative 'text'
 
 module ChiebukuroMcp
   class QueryTool
@@ -15,7 +16,7 @@ module ChiebukuroMcp
       rows = db.execute(sql)
       elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - t0
       warn "[chiebukuro-mcp SLOW QUERY] #{elapsed.round(2)}s | #{sql}" if elapsed > 1.0
-      JSON.generate(rows)
+      JSON.generate(Text.readable(rows))
     rescue SQLite3::Exception => e
       raise "SQLite error: #{e.message}"
     ensure
