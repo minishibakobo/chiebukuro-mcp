@@ -3,3 +3,6 @@ vendor/bundle/
 *.gem
 docs/superpowers/
 .claude/settings.local.json
+.picoruby/
+picoruby/.bundle/
+picoruby/lint/.bundle/

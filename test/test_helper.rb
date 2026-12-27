@@ -11,6 +11,10 @@ class StubEmbedder
   def embed(_text)
     Array.new(VECTOR_SIZE, 0.0)
   end
+
+  def embed_query(text)
+    embed(text)
+  end
 end
 
 # Fake server_context that simulates the subset of MCP::ServerContext used by

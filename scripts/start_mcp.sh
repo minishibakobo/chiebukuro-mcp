@@ -1,4 +1,7 @@
 #!/bin/bash
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-cd "$SCRIPT_DIR/.."
-exec "$HOME/.rbenv/shims/bundle" exec ruby exe/chiebukuro-mcp serve
+cd "$(dirname "$0")/.."
+if [ ! -x .picoruby/bin/ruby ]; then
+  echo "ERROR: PicoRuby is not built. Run: rake runtime" >&2
+  exit 1
+fi
+exec .picoruby/bin/ruby exe/chiebukuro-mcp serve

@@ -60,7 +60,7 @@ Claude Code セッション内で動く限り、ホスト LLM は常にそこに
 | `ChiebukuroMcp::Server` | config を受け取り MCP ツール・リソースを構築。`run` でstdio起動 |
 | `ChiebukuroMcp::MetaReader` | `_sqlite_mcp_meta` 読み取りの単一窓口。descriptions / hints / recipes を統一 API で返す。旧スキーマ DB にも例外なく対応 |
 | `ChiebukuroMcp::Inspector` | DBを解析して `suggested_config` を生成（`inspect` サブコマンド用） |
-| `ChiebukuroMcp::Embedder` | `informers` gem で `ruri-v3-310m-onnx` をラップ。768次元ベクトルを生成（`serve` サブコマンド用） |
+| `Embedder`（`lib/embedder.rb`） | 埋め込みモデルの取得と実行。DB の `embedding_model` テーブルに記録されたモデルで検索文をベクトルにする。記録の無い DB は `ruri-v3-310m` で作った物として扱う |
 
 ### データ読み取りツール
 
@@ -137,7 +137,7 @@ elicitation で人間に聞く回数が減る。
 ## 設定の流れ
 
 ```
-chiebukuro.json (環境依存) → Server.new(config:, embedder:) → build_mcp_server → MCP tools/resources
+chiebukuro.json (環境依存) → Server.new(config:) → build_mcp_server → MCP tools/resources
 ```
 
 `config` は `databases` キーを持つ Hash（または JSON.parse 結果）。
@@ -160,7 +160,7 @@ DB が自己記述するためのメタテーブル。後方互換のため旧�
 ## テスト
 
 ```bash
-bundle exec rake test
+rake
 ```
 
 テスト用 DB は `TestDbHelper`（`test/test_helper.rb`）がインメモリで構築する。外部 DB 不要。
@@ -169,7 +169,10 @@ bundle exec rake test
 
 - `sqlite3` — SQLite 接続
 - `sqlite-vec` — vec0 KNN 検索
-- `mcp` — MCP プロトコル実装
+- `mcp` — MCP プロトコル実装（公式の Ruby SDK、無改修）
+- `onnxruntime` — 埋め込みモデルの実行
+
+PicoRuby の上で動く。CRuby 4.1.0 は PicoRuby の build と静的検査にだけ使う（用意は `rake runtime`）
 
 ## 環境依存情報の置き場所
 

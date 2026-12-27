@@ -30,19 +30,35 @@ The server reads `~/chiebukuro-mcp/chiebukuro.json` on startup.
 
 `semantic_search` is optional. Omit it for databases without vec0 tables.
 
+### Embedding models
+
+A query is embedded with the model that made the vectors of its database, so databases of different models can be served side by side. The database names it in a table:
+
+```sql
+CREATE TABLE embedding_model (name TEXT NOT NULL);
+INSERT INTO embedding_model (name) VALUES ('embeddinggemma-2');
+```
+
+| Name | Model | Text to embed when writing |
+|---|---|---|
+| `embeddinggemma-2` | Google's EmbeddingGemma 2, 4-bit ONNX | `title: none \| text: ` + text |
+| `ruri-v3-310m` | Ruri v3, 8-bit ONNX | text |
+
+A database without this table is taken as made with `ruri-v3-310m`. A model is downloaded to `~/.cache/picoruby-mcp-server/models` when it is first used.
+
 ## Inspecting a database
 
 Use the `inspect` subcommand to generate a suggested config entry for any SQLite database:
 
 ```bash
-bundle exec exe/chiebukuro-mcp inspect /path/to/database.db
+.picoruby/bin/ruby exe/chiebukuro-mcp inspect /path/to/database.db
 ```
 
 The output includes `suggested_config` with auto-detected `semantic_search` settings if vec0 tables are found.
 
 ## Integration
 
-The server is launched via `scripts/start_mcp.sh`, which explicitly uses rbenv's bundler to avoid system Ruby conflicts.
+The server is launched via `scripts/start_mcp.sh`, which runs the [PicoRuby](https://github.com/picoruby/picoruby) in `.picoruby`.
 
 **Claude Code** — add to `~/.claude/settings.json`:
 
@@ -152,7 +168,7 @@ This is purely additive — no MCP protocol impact, no change to tool results.
 ## Development
 
 ```bash
-bundle config set --local path vendor/bundle
-bundle install
-bundle exec rake test
+rake runtime      # builds PicoRuby and installs the gems (needs CRuby 4.1.0, git, a C compiler, OpenSSL, libffi)
+rake              # static checks, then the tests on PicoRuby
+rake test:model   # downloads the real models and compares them with recorded results
 ```
